@@ -8,6 +8,12 @@ the API/package version in `apps/api/pyproject.toml`.
 
 ### Added
 
+- Community rule registry: `contrib/rules` is the shared home for
+  contributed analysis rules — one directory per rule with a fixture
+  incident it diagnoses, and a harness test proving every entry fires
+  on its fixture, stays quiet on the healthy baseline, is
+  deterministic, and wins end to end through the plug-in registry.
+  Seeded with `replan_storm` (planner thrash on an unreachable goal).
 - Rules transparency: `GET /api/rules`, `blackbox rules --verbose`,
   and a web UI Rules page list every loaded diagnosis rule — id,
   category, source, description, and runbook — with plug-ins from
