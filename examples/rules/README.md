@@ -25,4 +25,7 @@ These examples are exercised by the test suite
 
 The full authoring guide — feature catalog, scoring semantics,
 evidence conventions, deployment, and how to verify a rule loaded —
-is [docs/writing-rules.md](../../docs/writing-rules.md).
+is [docs/writing-rules.md](../../docs/writing-rules.md). Rules meant
+to be reused (not just copied from) belong in the
+[community rule registry](../../contrib/rules), where each entry
+ships with a fixture incident the harness verifies.

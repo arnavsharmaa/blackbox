@@ -115,6 +115,15 @@ analysis — check the API logs if diagnoses stop.
 - The web UI's **Rules** page — plug-ins are badged, and each rule
   links to the incidents it diagnosed.
 
+## Contributing your rule to the registry
+
+A rule other deployments could use belongs in the
+[community rule registry](../contrib/rules): one directory holding the
+rule module and a `fixture.json` incident it diagnoses. The harness
+(`test_contrib_rules.py`) enforces the rest — your fixture validates,
+your rule fires on it, stays quiet on the healthy baseline, and wins
+end to end — so the PR needs no hand-written tests.
+
 ## Testing your rule
 
 Feed the engine a canonical incident JSON and assert on the result, the

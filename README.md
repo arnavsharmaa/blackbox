@@ -487,10 +487,13 @@ Where BlackBox is heading, in the order the work should land.
   appear in fleet analytics. Still open: patterns the per-incident rules
   can't see at all, like the same shelf edge degrading localization
   across dozens of near-misses that never became incidents.
-- [ ] **Community rule registry** — started:
-  [examples/rules](examples/rules) holds working, test-covered
-  `BLACKBOX_EXTRA_RULES` plug-ins to copy from. Still open: a shared
-  home for contributed rules with fixture incidents proving each fires.
+- [x] **Community rule registry** — shipped:
+  [contrib/rules](contrib/rules) is the shared home for contributed
+  rules, one directory per rule with a fixture incident it diagnoses; a
+  harness test proves every entry fires on its fixture, stays quiet on
+  the healthy baseline, and wins end to end through the plug-in
+  registry. [examples/rules](examples/rules) remains the teaching
+  template. Still open: growing it with rules from real deployments.
 
 Recently shipped (0.2.0): recurring-failure signatures with a "this
 happened before" panel, prior-occurrence citations in reports and

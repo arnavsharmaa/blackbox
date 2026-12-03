@@ -43,7 +43,11 @@ against a running stack.
 - **New failure modes arrive as a rule**: derived features + weighted
   conditions + evidence anchors, plus a deterministic sample incident that
   triggers it and tests proving the diagnosis. Rules can also live outside
-  the repo as [`BLACKBOX_EXTRA_RULES` plug-ins](apps/api/blackbox_api/analysis/plugins.py).
+  the repo as [`BLACKBOX_EXTRA_RULES` plug-ins](apps/api/blackbox_api/analysis/plugins.py)
+  — and the easiest rule contribution of all is a
+  [community registry](contrib/rules) entry: one directory with the rule
+  and a fixture incident, with the harness enforcing the rest
+  ([authoring guide](docs/writing-rules.md)).
 - **Adapters stay pure** (bytes → `Incident`); persistence and analysis
   belong to the ingestion service.
 - Thresholds are configuration (`BLACKBOX_RULE_*`), not magic numbers.
