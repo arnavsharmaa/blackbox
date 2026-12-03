@@ -1,0 +1,470 @@
+{
+  "schema_version": "1.0",
+  "id": "INC-FIXTURE-REPLAN-STORM",
+  "robot_id": "W-412",
+  "robot_model": "Fetchbot AMR-600",
+  "facility": "Warehouse 7 — Reno",
+  "task_name": "Deliver tote to Cold Storage 2",
+  "task_goal": "Deliver tote T-9917 to Cold Storage 2 drop point",
+  "start_time": "2026-09-14T10:00:00Z",
+  "end_time": "2026-09-14T10:02:00Z",
+  "outcome": "failed",
+  "severity": "warning",
+  "software_version": "nav-stack 2.14.1",
+  "map_version": "warehouse7-2026.09.01",
+  "environment": "Indoor warehouse, cold storage approach, low clutter",
+  "summary": "Robot W-412 re-planned seven times without net progress en route to Cold Storage 2; no path reached the goal and the task failed after 110 s.",
+  "events": [
+    {
+      "timestamp": "2026-09-14T10:00:00Z",
+      "event_type": "task_started",
+      "subsystem": "task_manager",
+      "severity": "info",
+      "message": "Task started: Deliver tote to Cold Storage 2",
+      "payload": {},
+      "correlation_id": null,
+      "evidence_tags": []
+    },
+    {
+      "timestamp": "2026-09-14T10:00:01Z",
+      "event_type": "nav_goal_issued",
+      "subsystem": "navigation",
+      "severity": "info",
+      "message": "Navigation goal issued",
+      "payload": {
+        "x": 42.0,
+        "y": 8.5
+      },
+      "correlation_id": null,
+      "evidence_tags": []
+    },
+    {
+      "timestamp": "2026-09-14T10:00:02Z",
+      "event_type": "planner_state_changed",
+      "subsystem": "planner",
+      "severity": "info",
+      "message": "Planner state: planning",
+      "payload": {
+        "state": "planning"
+      },
+      "correlation_id": null,
+      "evidence_tags": []
+    },
+    {
+      "timestamp": "2026-09-14T10:00:04Z",
+      "event_type": "planner_state_changed",
+      "subsystem": "planner",
+      "severity": "info",
+      "message": "Planner state: executing",
+      "payload": {
+        "state": "executing"
+      },
+      "correlation_id": null,
+      "evidence_tags": []
+    },
+    {
+      "timestamp": "2026-09-14T10:00:10Z",
+      "event_type": "planner_state_changed",
+      "subsystem": "planner",
+      "severity": "info",
+      "message": "Plan invalidated, re-planning (attempt 1)",
+      "payload": {
+        "state": "replanning"
+      },
+      "correlation_id": null,
+      "evidence_tags": []
+    },
+    {
+      "timestamp": "2026-09-14T10:00:13Z",
+      "event_type": "planner_state_changed",
+      "subsystem": "planner",
+      "severity": "info",
+      "message": "Planner state: executing",
+      "payload": {
+        "state": "executing"
+      },
+      "correlation_id": null,
+      "evidence_tags": []
+    },
+    {
+      "timestamp": "2026-09-14T10:00:22Z",
+      "event_type": "planner_state_changed",
+      "subsystem": "planner",
+      "severity": "info",
+      "message": "Plan invalidated, re-planning (attempt 2)",
+      "payload": {
+        "state": "replanning"
+      },
+      "correlation_id": null,
+      "evidence_tags": []
+    },
+    {
+      "timestamp": "2026-09-14T10:00:25Z",
+      "event_type": "planner_state_changed",
+      "subsystem": "planner",
+      "severity": "info",
+      "message": "Planner state: executing",
+      "payload": {
+        "state": "executing"
+      },
+      "correlation_id": null,
+      "evidence_tags": []
+    },
+    {
+      "timestamp": "2026-09-14T10:00:34Z",
+      "event_type": "planner_state_changed",
+      "subsystem": "planner",
+      "severity": "info",
+      "message": "Plan invalidated, re-planning (attempt 3)",
+      "payload": {
+        "state": "replanning"
+      },
+      "correlation_id": null,
+      "evidence_tags": []
+    },
+    {
+      "timestamp": "2026-09-14T10:00:37Z",
+      "event_type": "planner_state_changed",
+      "subsystem": "planner",
+      "severity": "info",
+      "message": "Planner state: executing",
+      "payload": {
+        "state": "executing"
+      },
+      "correlation_id": null,
+      "evidence_tags": []
+    },
+    {
+      "timestamp": "2026-09-14T10:00:46Z",
+      "event_type": "planner_state_changed",
+      "subsystem": "planner",
+      "severity": "info",
+      "message": "Plan invalidated, re-planning (attempt 4)",
+      "payload": {
+        "state": "replanning"
+      },
+      "correlation_id": null,
+      "evidence_tags": []
+    },
+    {
+      "timestamp": "2026-09-14T10:00:49Z",
+      "event_type": "planner_state_changed",
+      "subsystem": "planner",
+      "severity": "info",
+      "message": "Planner state: executing",
+      "payload": {
+        "state": "executing"
+      },
+      "correlation_id": null,
+      "evidence_tags": []
+    },
+    {
+      "timestamp": "2026-09-14T10:00:58Z",
+      "event_type": "planner_state_changed",
+      "subsystem": "planner",
+      "severity": "info",
+      "message": "Plan invalidated, re-planning (attempt 5)",
+      "payload": {
+        "state": "replanning"
+      },
+      "correlation_id": null,
+      "evidence_tags": []
+    },
+    {
+      "timestamp": "2026-09-14T10:01:01Z",
+      "event_type": "planner_state_changed",
+      "subsystem": "planner",
+      "severity": "info",
+      "message": "Planner state: executing",
+      "payload": {
+        "state": "executing"
+      },
+      "correlation_id": null,
+      "evidence_tags": []
+    },
+    {
+      "timestamp": "2026-09-14T10:01:10Z",
+      "event_type": "planner_state_changed",
+      "subsystem": "planner",
+      "severity": "info",
+      "message": "Plan invalidated, re-planning (attempt 6)",
+      "payload": {
+        "state": "replanning"
+      },
+      "correlation_id": null,
+      "evidence_tags": []
+    },
+    {
+      "timestamp": "2026-09-14T10:01:13Z",
+      "event_type": "planner_state_changed",
+      "subsystem": "planner",
+      "severity": "info",
+      "message": "Planner state: executing",
+      "payload": {
+        "state": "executing"
+      },
+      "correlation_id": null,
+      "evidence_tags": []
+    },
+    {
+      "timestamp": "2026-09-14T10:01:22Z",
+      "event_type": "planner_state_changed",
+      "subsystem": "planner",
+      "severity": "info",
+      "message": "Plan invalidated, re-planning (attempt 7)",
+      "payload": {
+        "state": "replanning"
+      },
+      "correlation_id": null,
+      "evidence_tags": []
+    },
+    {
+      "timestamp": "2026-09-14T10:01:25Z",
+      "event_type": "planner_state_changed",
+      "subsystem": "planner",
+      "severity": "info",
+      "message": "Planner state: executing",
+      "payload": {
+        "state": "executing"
+      },
+      "correlation_id": null,
+      "evidence_tags": []
+    },
+    {
+      "timestamp": "2026-09-14T10:01:40Z",
+      "event_type": "warning_raised",
+      "subsystem": "task_manager",
+      "severity": "info",
+      "message": "Navigation making no progress toward goal",
+      "payload": {},
+      "correlation_id": null,
+      "evidence_tags": []
+    },
+    {
+      "timestamp": "2026-09-14T10:01:50Z",
+      "event_type": "task_failed",
+      "subsystem": "task_manager",
+      "severity": "info",
+      "message": "Task failed: no valid path to goal",
+      "payload": {
+        "reason": "no_valid_path"
+      },
+      "correlation_id": null,
+      "evidence_tags": []
+    }
+  ],
+  "telemetry": [
+    {
+      "channel": "pos_x",
+      "unit": "",
+      "samples": [
+        {
+          "t": 0.0,
+          "value": 12.0
+        },
+        {
+          "t": 5.0,
+          "value": 12.015
+        },
+        {
+          "t": 10.0,
+          "value": 12.03
+        },
+        {
+          "t": 15.0,
+          "value": 12.045
+        },
+        {
+          "t": 20.0,
+          "value": 12.06
+        },
+        {
+          "t": 25.0,
+          "value": 12.075
+        },
+        {
+          "t": 30.0,
+          "value": 12.09
+        },
+        {
+          "t": 35.0,
+          "value": 12.105
+        },
+        {
+          "t": 40.0,
+          "value": 12.12
+        },
+        {
+          "t": 45.0,
+          "value": 12.135
+        },
+        {
+          "t": 50.0,
+          "value": 12.15
+        },
+        {
+          "t": 55.0,
+          "value": 12.165
+        },
+        {
+          "t": 60.0,
+          "value": 12.18
+        },
+        {
+          "t": 65.0,
+          "value": 12.195
+        },
+        {
+          "t": 70.0,
+          "value": 12.21
+        },
+        {
+          "t": 75.0,
+          "value": 12.225
+        },
+        {
+          "t": 80.0,
+          "value": 12.24
+        },
+        {
+          "t": 85.0,
+          "value": 12.255
+        },
+        {
+          "t": 90.0,
+          "value": 12.27
+        },
+        {
+          "t": 95.0,
+          "value": 12.285
+        },
+        {
+          "t": 100.0,
+          "value": 12.3
+        },
+        {
+          "t": 105.0,
+          "value": 12.315
+        },
+        {
+          "t": 110.0,
+          "value": 12.33
+        },
+        {
+          "t": 115.0,
+          "value": 12.345
+        },
+        {
+          "t": 120.0,
+          "value": 12.36
+        }
+      ]
+    },
+    {
+      "channel": "pos_y",
+      "unit": "",
+      "samples": [
+        {
+          "t": 0.0,
+          "value": 5.0
+        },
+        {
+          "t": 5.0,
+          "value": 5.005
+        },
+        {
+          "t": 10.0,
+          "value": 5.01
+        },
+        {
+          "t": 15.0,
+          "value": 5.015
+        },
+        {
+          "t": 20.0,
+          "value": 5.02
+        },
+        {
+          "t": 25.0,
+          "value": 5.025
+        },
+        {
+          "t": 30.0,
+          "value": 5.03
+        },
+        {
+          "t": 35.0,
+          "value": 5.035
+        },
+        {
+          "t": 40.0,
+          "value": 5.04
+        },
+        {
+          "t": 45.0,
+          "value": 5.045
+        },
+        {
+          "t": 50.0,
+          "value": 5.05
+        },
+        {
+          "t": 55.0,
+          "value": 5.055
+        },
+        {
+          "t": 60.0,
+          "value": 5.06
+        },
+        {
+          "t": 65.0,
+          "value": 5.065
+        },
+        {
+          "t": 70.0,
+          "value": 5.07
+        },
+        {
+          "t": 75.0,
+          "value": 5.075
+        },
+        {
+          "t": 80.0,
+          "value": 5.08
+        },
+        {
+          "t": 85.0,
+          "value": 5.085
+        },
+        {
+          "t": 90.0,
+          "value": 5.09
+        },
+        {
+          "t": 95.0,
+          "value": 5.095
+        },
+        {
+          "t": 100.0,
+          "value": 5.1
+        },
+        {
+          "t": 105.0,
+          "value": 5.105
+        },
+        {
+          "t": 110.0,
+          "value": 5.11
+        },
+        {
+          "t": 115.0,
+          "value": 5.115
+        },
+        {
+          "t": 120.0,
+          "value": 5.12
+        }
+      ]
+    }
+  ]
+}

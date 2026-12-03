@@ -4,6 +4,10 @@ A shared home for contributed `BLACKBOX_EXTRA_RULES` plug-ins. Every
 rule here ships with a fixture incident proving it fires — the test
 suite enforces it, so a registry rule can never silently rot.
 
+| Rule | Fires when | Category |
+| --- | --- | --- |
+| [`replan_storm`](./replan_storm/replan_storm.py) | the planner re-plans ≥6 times while the robot makes <1 m of net progress and the task never completes | controller_oscillation |
+
 Rules in [examples/rules](../../examples/rules) are teaching templates;
 rules here are meant to be used. Copy one into your deployment, or run
 it straight from a checkout:
