@@ -86,7 +86,7 @@ def digest_markdown(d: FleetDigest) -> str:
 
     triage = {t.state.value: t.count for t in d.triage}
     lines += [
-        f"- **{d.total_incidents} incidents** "
+        f"- **{d.total_incidents} {_plural(d.total_incidents)}** "
         f"({d.critical_incidents} critical)",
         f"- Triage: {triage.get('open', 0)} open · "
         f"{triage.get('investigating', 0)} investigating · "
@@ -120,8 +120,12 @@ def digest_markdown(d: FleetDigest) -> str:
         for r in d.top_robots:
             cause = r.top_category.value if r.top_category else "unknown"
             lines.append(
-                f"- {r.robot_id} — {r.incidents} incidents "
+                f"- {r.robot_id} — {r.incidents} {_plural(r.incidents)} "
                 f"({r.critical} critical), top cause {cause}, "
                 f"last on {r.last_incident}"
             )
     return "\n".join(lines) + "\n"
+
+
+def _plural(count: int) -> str:
+    return "incident" if count == 1 else "incidents"

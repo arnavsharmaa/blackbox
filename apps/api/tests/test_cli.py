@@ -456,3 +456,32 @@ def test_rules_lists_builtins_and_plugins(
     assert "plugin acme_rules:battery_sag" in out
     assert "The obstacle sensor went quiet." in out
     assert "- Check lidar power" in out
+
+
+def test_digest_prints_markdown(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake = FakeApi({("GET", "/api/digest"): {
+        "markdown": "# BlackBox fleet digest — last 7 days\n\n- 2 incidents\n",
+    }})
+    monkeypatch.setattr(cli, "_request", fake)
+
+    assert cli.main(["digest"]) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("# BlackBox fleet digest")
+    assert "days=7" in fake.calls[0]["url"]
+
+
+def test_digest_notify_posts_to_the_server(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake = FakeApi({("POST", "/api/digest/notify"): {
+        "total_incidents": 4, "window_days": 30,
+    }})
+    monkeypatch.setattr(cli, "_request", fake)
+
+    assert cli.main(["digest", "--days", "30", "--notify"]) == 0
+    out = capsys.readouterr().out
+    assert "digest delivered to the webhook (4 incidents in the last 30 days)" in out
+    assert fake.calls[0]["method"] == "POST"
+    assert "days=30" in fake.calls[0]["url"]

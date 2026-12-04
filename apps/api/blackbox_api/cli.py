@@ -229,6 +229,24 @@ def _cmd_notes(args: argparse.Namespace) -> None:
         print(f"[{note['created_at']}] {note['text']}{author}")
 
 
+def _cmd_digest(args: argparse.Namespace) -> None:
+    query = urllib.parse.urlencode({"days": str(args.days)})
+    if args.notify:
+        body = _request(
+            "POST",
+            f"{args.api}/api/digest/notify?{query}",
+            token=args.token,
+        )
+        print(
+            f"digest delivered to the webhook "
+            f"({body['total_incidents']} incidents in the last "
+            f"{body['window_days']} days)"
+        )
+        return
+    body = _request("GET", f"{args.api}/api/digest?{query}", token=args.token)
+    print(body["markdown"], end="")
+
+
 def _cmd_rules(args: argparse.Namespace) -> None:
     body = _request("GET", f"{args.api}/api/rules", token=args.token)
     print(
@@ -700,6 +718,17 @@ def build_parser() -> argparse.ArgumentParser:
     notes.add_argument("text", nargs="?", default=None)
     notes.add_argument("--author", default=None)
     notes.set_defaults(func=_cmd_notes)
+
+    digest = sub.add_parser(
+        "digest",
+        help="fleet summary for the last N days, as Markdown",
+    )
+    digest.add_argument("--days", type=int, default=7)
+    digest.add_argument(
+        "--notify", action="store_true",
+        help="deliver to the configured webhook instead of printing",
+    )
+    digest.set_defaults(func=_cmd_digest)
 
     rules = sub.add_parser(
         "rules", help="list the analysis rules the server runs"

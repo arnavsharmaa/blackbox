@@ -282,6 +282,7 @@ blackbox watch --interval 5                # print new incidents as they land
 blackbox diff INC-2026-0728-001 INC-2026-0721-BASE
 blackbox doctor                            # connectivity, versions, auth
 blackbox rules --verbose                   # every loaded diagnosis rule
+blackbox digest --days 7                   # fleet summary; --notify posts it
 blackbox backup ./fleet-dump               # every incident + verdict as JSON
 blackbox restore ./fleet-dump              # migrate or recover an instance
 blackbox prune --days 90 --yes

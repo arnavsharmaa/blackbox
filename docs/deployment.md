@@ -56,7 +56,10 @@ instance as experimental — see [SECURITY.md](../SECURITY.md).
   tokens prune only their own facility).
 - **Alerting**: `BLACKBOX_WEBHOOK_URL` posts every diagnosis to a
   Slack-compatible endpoint, flagging recurring signatures by
-  occurrence number.
+  occurrence number, and announces resolutions with hours-open.
+- **Weekly digest**: cron `blackbox digest --notify` posts the
+  window's fleet summary (volume, triage backlog, time to resolve,
+  recurring signatures, busiest robots) to the same webhook.
 - **Health**: `GET /health` (open, for probes) reports the app version,
   migration revision, and incident count; `blackbox doctor` checks
   connectivity, versions, and auth in one command.
