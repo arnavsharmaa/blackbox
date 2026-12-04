@@ -8,6 +8,12 @@ the API/package version in `apps/api/pyproject.toml`.
 
 ### Added
 
+- Fleet digest: `GET /api/digest?days=N` summarizes the window —
+  incident volume, triage backlog, mean/median time to resolve,
+  recurring signatures, busiest robots — as JSON plus ready-to-paste
+  Markdown; `POST /api/digest/notify` (or cron-friendly `blackbox
+  digest --notify`) delivers it to the configured webhook as a
+  `fleet_digest` event, and `blackbox digest` prints it.
 - Community rule registry: `contrib/rules` is the shared home for
   contributed analysis rules — one directory per rule with a fixture
   incident it diagnoses, and a harness test proving every entry fires

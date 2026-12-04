@@ -478,8 +478,11 @@ Where BlackBox is heading, in the order the work should land.
   telemetry to `ws://…/api/stream/{robot_id}`; a rolling pre-failure
   buffer (`BLACKBOX_STREAM_WINDOW_S`, default 10 min) is cut into a
   normal analyzed incident on `task_failed`/`task_timed_out`, or on an
-  explicit `cut` message for operator-flagged near-misses. Still open:
-  porting the example ROS 2 recorder node to this endpoint.
+  explicit `cut` message for operator-flagged near-misses. The example
+  ROS 2 recorder
+  ([robotics/ros2/blackbox_recorder.py](robotics/ros2/blackbox_recorder.py))
+  streams to this endpoint. Still open: validating it against real
+  hardware.
 
 ### Later — deeper analysis
 
