@@ -715,6 +715,89 @@
         "title": "FeedbackVerdict",
         "type": "string"
       },
+      "FleetDigest": {
+        "additionalProperties": false,
+        "properties": {
+          "categories": {
+            "items": {
+              "$ref": "#/components/schemas/CategoryCount"
+            },
+            "title": "Categories",
+            "type": "array"
+          },
+          "critical_incidents": {
+            "title": "Critical Incidents",
+            "type": "integer"
+          },
+          "facility": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Facility"
+          },
+          "failure_signatures": {
+            "items": {
+              "$ref": "#/components/schemas/FailureSignature"
+            },
+            "title": "Failure Signatures",
+            "type": "array"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "title": "Generated At",
+            "type": "string"
+          },
+          "markdown": {
+            "title": "Markdown",
+            "type": "string"
+          },
+          "resolution": {
+            "$ref": "#/components/schemas/ResolutionStats"
+          },
+          "top_robots": {
+            "items": {
+              "$ref": "#/components/schemas/RobotStats"
+            },
+            "title": "Top Robots",
+            "type": "array"
+          },
+          "total_incidents": {
+            "title": "Total Incidents",
+            "type": "integer"
+          },
+          "triage": {
+            "items": {
+              "$ref": "#/components/schemas/TriageCount"
+            },
+            "title": "Triage",
+            "type": "array"
+          },
+          "window_days": {
+            "title": "Window Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "generated_at",
+          "window_days",
+          "facility",
+          "total_incidents",
+          "critical_incidents",
+          "categories",
+          "triage",
+          "resolution",
+          "failure_signatures",
+          "top_robots",
+          "markdown"
+        ],
+        "title": "FleetDigest",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -1810,6 +1893,100 @@
           }
         },
         "summary": "Get Analytics",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/api/digest": {
+      "get": {
+        "description": "The window's incidents as one readable ops summary.\n\nJSON fields plus a ready-to-paste Markdown rendering; facility\nscoping follows the token, exactly like /api/analytics.",
+        "operationId": "get_digest_api_digest_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "days",
+            "required": false,
+            "schema": {
+              "default": 7,
+              "maximum": 365,
+              "minimum": 1,
+              "title": "Days",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "facility",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Facility"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FleetDigest"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Digest",
         "tags": [
           "analytics"
         ]
