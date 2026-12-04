@@ -47,3 +47,49 @@ def test_digest_validates_days(seeded_client: TestClient) -> None:
         seeded_client.get("/api/digest", params={"days": 9999}).status_code
         == 422
     )
+
+
+def test_digest_notify_requires_a_webhook(seeded_client: TestClient) -> None:
+    response = seeded_client.post("/api/digest/notify")
+    assert response.status_code == 400
+    assert "BLACKBOX_WEBHOOK_URL" in response.json()["detail"]
+
+
+def test_digest_notify_delivers_to_the_webhook(
+    seeded_client: TestClient, monkeypatch
+) -> None:
+    import json
+    from typing import Any
+
+    from blackbox_api.config import get_settings
+
+    monkeypatch.setenv("BLACKBOX_WEBHOOK_URL", "http://hooks.test/digest")
+    get_settings.cache_clear()
+    calls: list[Any] = []
+
+    class _Response:
+        def __enter__(self) -> _Response:
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+    monkeypatch.setattr(
+        "urllib.request.urlopen",
+        lambda request, timeout=0: calls.append(request) or _Response(),
+    )
+
+    response = seeded_client.post(
+        "/api/digest/notify", params={"days": 365}
+    )
+    assert response.status_code == 200
+    assert response.json()["total_incidents"] == 5
+
+    assert len(calls) == 1
+    payload = json.loads(calls[0].data.decode())
+    assert payload["event"] == "fleet_digest"
+    assert payload["window_days"] == 365
+    assert payload["total_incidents"] == 5
+    assert "# BlackBox fleet digest" in payload["text"]
+
+    get_settings.cache_clear()

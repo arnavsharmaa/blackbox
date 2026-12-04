@@ -17,10 +17,14 @@ import json
 import logging
 import urllib.error
 import urllib.request
+from typing import TYPE_CHECKING
 
 from blackbox_api.config import get_settings
 from blackbox_api.logging import log
 from blackbox_api.schemas import AnalysisResult, Incident
+
+if TYPE_CHECKING:
+    from blackbox_api.reports.digest import FleetDigest
 
 logger = logging.getLogger("blackbox.notify")
 
@@ -103,3 +107,16 @@ def notify_resolved(incident: Incident, hours_open: float | None) -> None:
         "task_name": incident.task_name,
         "hours_open": hours_open,
     }, incident.id)
+
+
+def notify_digest(digest: FleetDigest) -> None:
+    """Deliver a fleet digest to the webhook (cron-friendly: the CLI
+    and POST /api/digest/notify both land here)."""
+    _deliver({
+        "text": digest.markdown,
+        "event": "fleet_digest",
+        "window_days": digest.window_days,
+        "total_incidents": digest.total_incidents,
+        "critical_incidents": digest.critical_incidents,
+        "facility": digest.facility,
+    }, "fleet-digest")

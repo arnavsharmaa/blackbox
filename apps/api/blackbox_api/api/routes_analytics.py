@@ -3,11 +3,13 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from blackbox_api.analytics import AnalyticsResponse, compute_analytics
 from blackbox_api.api.auth import TokenScope, get_token_scope
+from blackbox_api.config import get_settings
+from blackbox_api.notify import notify_digest
 from blackbox_api.reports.digest import FleetDigest, build_digest
 from blackbox_api.storage.db import get_db
 from blackbox_api.storage.repository import IncidentRepository
@@ -50,3 +52,26 @@ def get_digest(
     """
     repo = IncidentRepository(db)
     return build_digest(repo, days, facility=scope.facility or facility)
+
+
+@router.post("/digest/notify", response_model=FleetDigest)
+def notify_fleet_digest(
+    db: Annotated[Session, Depends(get_db)],
+    scope: Annotated[TokenScope, Depends(get_token_scope)],
+    days: Annotated[int, Query(ge=1, le=365)] = 7,
+    facility: str | None = None,
+) -> FleetDigest:
+    """Build the digest and deliver it to the configured webhook.
+
+    Meant for cron: `blackbox digest --notify` hits this daily or
+    weekly and the channel gets the summary.
+    """
+    if not get_settings().webhook_url:
+        raise HTTPException(
+            status_code=400,
+            detail="no webhook configured — set BLACKBOX_WEBHOOK_URL",
+        )
+    digest = build_digest(repo=IncidentRepository(db), days=days,
+                          facility=scope.facility or facility)
+    notify_digest(digest)
+    return digest
