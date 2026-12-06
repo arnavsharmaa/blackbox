@@ -43,7 +43,8 @@ run, with the first sustained divergence pinned per channel:
 ![Incident diff against a baseline run](docs/screenshots/incident-diff.png)
 
 **Fleet analytics** — recurring failure signatures, measured diagnosis
-precision from engineer verdicts, blockage hotspots, daily trend:
+precision from engineer verdicts, blockage hotspots, daily trend, and an
+on-demand fleet digest ready to paste into a channel:
 
 ![Fleet analytics dashboard](docs/screenshots/analytics.png)
 

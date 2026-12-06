@@ -13,7 +13,9 @@ the API/package version in `apps/api/pyproject.toml`.
   recurring signatures, busiest robots — as JSON plus ready-to-paste
   Markdown; `POST /api/digest/notify` (or cron-friendly `blackbox
   digest --notify`) delivers it to the configured webhook as a
-  `fleet_digest` event, and `blackbox digest` prints it.
+  `fleet_digest` event, and `blackbox digest` prints it. The
+  analytics page generates the same digest on demand, with a window
+  picker and one-click Markdown copy.
 - Community rule registry: `contrib/rules` is the shared home for
   contributed analysis rules — one directory per rule with a fixture
   incident it diagnoses, and a harness test proving every entry fires
