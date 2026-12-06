@@ -332,6 +332,22 @@ export interface AnalyticsResponse {
   failure_signatures: FailureSignature[];
 }
 
+/** Body of GET /api/digest: the window's incidents as one summary. */
+export interface FleetDigest {
+  generated_at: string;
+  window_days: number;
+  facility: string | null;
+  total_incidents: number;
+  critical_incidents: number;
+  categories: CategoryCount[];
+  triage: TriageCount[];
+  resolution: ResolutionStats;
+  failure_signatures: FailureSignature[];
+  top_robots: RobotStats[];
+  /** Ready-to-paste Markdown rendering of the same numbers. */
+  markdown: string;
+}
+
 /** One loaded analysis rule, from GET /api/rules. */
 export interface RuleInfo {
   rule_id: string;

@@ -5,6 +5,7 @@ import type {
   DiffResponse,
   FailureCategory,
   FeedbackVerdict,
+  FleetDigest,
   GithubIssue,
   IncidentDetail,
   IncidentListResponse,
@@ -219,6 +220,11 @@ export function fetchAnalytics(window?: {
   if (window?.start_before) query.set("start_before", window.start_before);
   const suffix = query.toString() ? `?${query.toString()}` : "";
   return request<AnalyticsResponse>(`/api/analytics${suffix}`);
+}
+
+/** The fleet digest for the last `days` days. */
+export function fetchDigest(days: number): Promise<FleetDigest> {
+  return request<FleetDigest>(`/api/digest?days=${days}`);
 }
 
 /** Every analysis rule the server runs, built-in and plug-in alike. */
