@@ -350,6 +350,25 @@ test.describe("fleet features", () => {
     ).toBeVisible();
   });
 
+  test("the analytics page generates a pasteable fleet digest", async ({
+    page,
+  }) => {
+    await page.goto("/analytics");
+    await expect(page.getByText("Fleet digest")).toBeVisible();
+    // Lazy: no markdown until asked.
+    await expect(page.getByText("Copy Markdown")).toBeHidden();
+
+    await page.getByLabel("Digest window").selectOption("365");
+    await page.getByRole("button", { name: "Generate" }).click();
+    await expect(
+      page.getByText(/# BlackBox fleet digest — last 365 days/),
+    ).toBeVisible();
+    // The seeded fleet is in the window, so the digest carries real numbers.
+    await expect(page.getByText(/\*\*5 incidents\*\*/)).toBeVisible();
+    await expect(page.getByText("Copy Markdown")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Refresh" })).toBeVisible();
+  });
+
   test("upload page rejects malformed json with field errors", async ({
     page,
   }) => {
