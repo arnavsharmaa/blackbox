@@ -350,6 +350,82 @@ test.describe("fleet features", () => {
     ).toBeVisible();
   });
 
+  test("near misses surface successful runs that almost failed", async ({
+    page,
+    request,
+  }) => {
+    const api = "http://localhost:8000";
+    // The seeded fleet's only success is clean: the panel explains the scan.
+    await page.goto("/analytics");
+    await expect(
+      page.getByText(/No close calls — 1 successful run stayed clear/),
+    ).toBeVisible();
+
+    // Craft a near miss from the clean baseline: dip the clearance under
+    // the safety threshold and fire a recovery on the still-successful run.
+    const detail = await (
+      await request.get(`${api}/api/incidents/INC-2026-0721-BASE`)
+    ).json();
+    const miss = structuredClone(detail.incident);
+    miss.id = "INC-E2E-NEARMISS";
+    miss.robot_id = "W-E2E";
+    for (const series of miss.telemetry) {
+      if (series.channel !== "obstacle_distance") continue;
+      for (const sample of series.samples) {
+        if (sample.t >= 20 && sample.t <= 24) sample.value = 0.42;
+      }
+    }
+    const start = new Date(miss.start_time).getTime();
+    miss.events.push(
+      {
+        timestamp: new Date(start + 30_000).toISOString(),
+        event_type: "recovery_started",
+        subsystem: "navigation",
+        severity: "warning",
+        message: "spin recovery started",
+        payload: { behavior: "spin" },
+        correlation_id: null,
+        evidence_tags: [],
+      },
+      {
+        timestamp: new Date(start + 33_000).toISOString(),
+        event_type: "recovery_completed",
+        subsystem: "navigation",
+        severity: "warning",
+        message: "spin recovery completed",
+        payload: { behavior: "spin", success: true },
+        correlation_id: null,
+        evidence_tags: [],
+      },
+    );
+    const upload = await request.post(`${api}/api/incidents/upload`, {
+      multipart: {
+        file: {
+          name: "near-miss.json",
+          mimeType: "application/json",
+          buffer: Buffer.from(JSON.stringify(miss)),
+        },
+      },
+    });
+    expect(upload.status()).toBe(201);
+
+    try {
+      await page.goto("/analytics");
+      const panel = page.getByText("Near misses").locator("..").locator("..");
+      await expect(panel.getByText("Close clearance")).toBeVisible();
+      await expect(panel.getByText("Recovery fired")).toBeVisible();
+      // The signal deep-links the replay at the moment of the close call.
+      await panel
+        .getByRole("link", { name: /watch at 00:20.0/ })
+        .click();
+      await expect(
+        page.getByRole("slider", { name: "Replay position" }),
+      ).toHaveValue("20");
+    } finally {
+      await request.delete(`${api}/api/incidents/INC-E2E-NEARMISS`);
+    }
+  });
+
   test("the analytics page generates a pasteable fleet digest", async ({
     page,
   }) => {
