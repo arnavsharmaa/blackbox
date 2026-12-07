@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
+from blackbox_api.analysis.near_miss import NearMissResponse, scan_near_misses
 from blackbox_api.analytics import AnalyticsResponse, compute_analytics
 from blackbox_api.api.auth import TokenScope, get_token_scope
 from blackbox_api.config import get_settings
@@ -35,6 +36,27 @@ def get_analytics(
         facility=scope.facility or facility,
         start_after=start_after,
         start_before=start_before,
+    )
+
+
+@router.get("/near-misses", response_model=NearMissResponse)
+def get_near_misses(
+    db: Annotated[Session, Depends(get_db)],
+    scope: Annotated[TokenScope, Depends(get_token_scope)],
+    facility: str | None = None,
+    start_after: datetime | None = None,
+) -> NearMissResponse:
+    """Successful runs that tripped a rule-level danger signal.
+
+    The runs that almost failed: clearance under the safety threshold,
+    localization dips, recovery behaviors firing on tasks that still
+    completed. Same deterministic features and thresholds as the rules
+    engine; facility scoping follows the token.
+    """
+    return scan_near_misses(
+        IncidentRepository(db),
+        facility=scope.facility or facility,
+        start_after=start_after,
     )
 
 

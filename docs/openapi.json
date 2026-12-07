@@ -1211,6 +1211,112 @@
         "title": "IncidentSummary",
         "type": "object"
       },
+      "NearMiss": {
+        "additionalProperties": false,
+        "properties": {
+          "duration_s": {
+            "title": "Duration S",
+            "type": "number"
+          },
+          "facility": {
+            "title": "Facility",
+            "type": "string"
+          },
+          "incident_id": {
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "robot_id": {
+            "title": "Robot Id",
+            "type": "string"
+          },
+          "signals": {
+            "items": {
+              "$ref": "#/components/schemas/NearMissSignal"
+            },
+            "title": "Signals",
+            "type": "array"
+          },
+          "software_version": {
+            "title": "Software Version",
+            "type": "string"
+          },
+          "start_time": {
+            "format": "date-time",
+            "title": "Start Time",
+            "type": "string"
+          },
+          "task_name": {
+            "title": "Task Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "incident_id",
+          "robot_id",
+          "task_name",
+          "facility",
+          "start_time",
+          "duration_s",
+          "software_version",
+          "signals"
+        ],
+        "title": "NearMiss",
+        "type": "object"
+      },
+      "NearMissResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "near_misses": {
+            "items": {
+              "$ref": "#/components/schemas/NearMiss"
+            },
+            "title": "Near Misses",
+            "type": "array"
+          },
+          "scanned": {
+            "title": "Scanned",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scanned",
+          "near_misses"
+        ],
+        "title": "NearMissResponse",
+        "type": "object"
+      },
+      "NearMissSignal": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "signal": {
+            "title": "Signal",
+            "type": "string"
+          },
+          "t": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "T"
+          }
+        },
+        "required": [
+          "signal",
+          "t",
+          "detail"
+        ],
+        "title": "NearMissSignal",
+        "type": "object"
+      },
       "NoteRequest": {
         "additionalProperties": false,
         "properties": {
@@ -3947,6 +4053,105 @@
         "summary": "Set Triage",
         "tags": [
           "incidents"
+        ]
+      }
+    },
+    "/api/near-misses": {
+      "get": {
+        "description": "Successful runs that tripped a rule-level danger signal.\n\nThe runs that almost failed: clearance under the safety threshold,\nlocalization dips, recovery behaviors firing on tasks that still\ncompleted. Same deterministic features and thresholds as the rules\nengine; facility scoping follows the token.",
+        "operationId": "get_near_misses_api_near_misses_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "facility",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Facility"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start_after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start After"
+            }
+          },
+          {
+            "in": "header",
+            "name": "authorization",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-api-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NearMissResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Near Misses",
+        "tags": [
+          "analytics"
         ]
       }
     },
