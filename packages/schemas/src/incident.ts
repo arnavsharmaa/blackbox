@@ -332,6 +332,34 @@ export interface AnalyticsResponse {
   failure_signatures: FailureSignature[];
 }
 
+/** One rule-level danger signal found in a successful run. */
+export interface NearMissSignal {
+  /** Stable identifier, e.g. "close_clearance". */
+  signal: string;
+  /** Seconds into the run the signal is anchored to, when known. */
+  t: number | null;
+  detail: string;
+}
+
+/** A successful run that tripped at least one danger signal. */
+export interface NearMiss {
+  incident_id: string;
+  robot_id: string;
+  task_name: string;
+  facility: string;
+  start_time: string;
+  duration_s: number;
+  software_version: string;
+  signals: NearMissSignal[];
+}
+
+/** Body of GET /api/near-misses. */
+export interface NearMissResponse {
+  /** Successful runs examined (the denominator for the list below). */
+  scanned: number;
+  near_misses: NearMiss[];
+}
+
 /** Body of GET /api/digest: the window's incidents as one summary. */
 export interface FleetDigest {
   generated_at: string;

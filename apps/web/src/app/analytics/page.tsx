@@ -27,6 +27,7 @@ import {
   StatCard,
 } from "@/components/ui";
 import { DigestPanel } from "@/components/DigestPanel";
+import { NearMissPanel } from "@/components/NearMissPanel";
 
 const ALL_CATEGORIES = Object.keys(CATEGORY_LABELS) as FailureCategory[];
 
@@ -448,6 +449,8 @@ export default function AnalyticsPage() {
               ))}
             </div>
           </Panel>
+
+          <NearMissPanel />
 
           <DigestPanel />
         </>

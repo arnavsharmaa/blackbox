@@ -12,6 +12,7 @@ import type {
   IncidentNote,
   IncidentReport,
   IncidentSummary,
+  NearMissResponse,
   RulesResponse,
   TriageState,
   UploadResponse,
@@ -220,6 +221,11 @@ export function fetchAnalytics(window?: {
   if (window?.start_before) query.set("start_before", window.start_before);
   const suffix = query.toString() ? `?${query.toString()}` : "";
   return request<AnalyticsResponse>(`/api/analytics${suffix}`);
+}
+
+/** Successful runs that tripped a rule-level danger signal. */
+export function fetchNearMisses(): Promise<NearMissResponse> {
+  return request<NearMissResponse>("/api/near-misses");
 }
 
 /** The fleet digest for the last `days` days. */

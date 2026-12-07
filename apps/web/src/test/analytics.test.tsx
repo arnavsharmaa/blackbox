@@ -84,15 +84,20 @@ const analytics: AnalyticsResponse = {
 };
 
 function stubFetch(body: AnalyticsResponse) {
+  // The page also mounts the near-miss panel, which fetches its own
+  // endpoint — answer it with an empty scan so this suite stays about
+  // the analytics payload.
   vi.stubGlobal(
     "fetch",
-    vi.fn(
-      async () =>
-        new Response(JSON.stringify(body), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        }),
-    ),
+    vi.fn(async (input: RequestInfo | URL) => {
+      const payload = String(input).includes("/api/near-misses")
+        ? { scanned: 0, near_misses: [] }
+        : body;
+      return new Response(JSON.stringify(payload), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }),
   );
 }
 
@@ -178,42 +183,52 @@ describe("analytics page", () => {
 describe("analytics date window", () => {
   it("passes the selected range to the API and can reset", async () => {
     const fetchMock = vi.fn<(input: RequestInfo | URL) => Promise<Response>>(
-      async () =>
-        new Response(JSON.stringify(analytics), {
-          status: 200,
-          headers: { "Content-Type": "application/json" },
-        }),
+      async (input) =>
+        new Response(
+          JSON.stringify(
+            String(input).includes("/api/near-misses")
+              ? { scanned: 0, near_misses: [] }
+              : analytics,
+          ),
+          {
+            status: 200,
+            headers: { "Content-Type": "application/json" },
+          },
+        ),
     );
     vi.stubGlobal("fetch", fetchMock);
     const user = userEvent.setup();
     render(<AnalyticsPage />);
     await screen.findByText("Fleet analytics");
-    expect(String(fetchMock.mock.calls[0]?.[0])).not.toContain("start_after");
+    const analyticsUrls = () =>
+      fetchMock.mock.calls
+        .map((call) => String(call[0]))
+        .filter((u) => u.includes("/api/analytics"));
+    expect(analyticsUrls()[0]).not.toContain("start_after");
 
     fireEvent.change(screen.getByLabelText("From"), {
       target: { value: "2026-07-29" },
     });
     await waitFor(() => {
-      const urls = fetchMock.mock.calls.map((call) => String(call[0]));
-      expect(urls.some((u) => u.includes("start_after=2026-07-29"))).toBe(
-        true,
-      );
+      expect(
+        analyticsUrls().some((u) => u.includes("start_after=2026-07-29")),
+      ).toBe(true);
     });
 
     fireEvent.change(screen.getByLabelText("To"), {
       target: { value: "2026-07-30" },
     });
     await waitFor(() => {
-      const urls = fetchMock.mock.calls.map((call) => String(call[0]));
       expect(
-        urls.some((u) => u.includes("start_before=2026-07-30T23%3A59%3A59")),
+        analyticsUrls().some((u) =>
+          u.includes("start_before=2026-07-30T23%3A59%3A59"),
+        ),
       ).toBe(true);
     });
 
     await user.click(screen.getByRole("button", { name: "All time" }));
     await waitFor(() => {
-      const last = String(fetchMock.mock.calls.at(-1)?.[0]);
-      expect(last).not.toContain("start_after");
+      expect(analyticsUrls().at(-1)).not.toContain("start_after");
     });
   });
 });
