@@ -485,3 +485,48 @@ def test_digest_notify_posts_to_the_server(
     assert "digest delivered to the webhook (4 incidents in the last 30 days)" in out
     assert fake.calls[0]["method"] == "POST"
     assert "days=30" in fake.calls[0]["url"]
+
+
+def test_near_misses_prints_signals(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake = FakeApi({("GET", "/api/near-misses"): {
+        "scanned": 3,
+        "near_misses": [{
+            "incident_id": "INC-NM-1",
+            "robot_id": "W-777",
+            "task_name": "Deliver pallet to Loading Bay B",
+            "facility": "Warehouse 3 — Fremont",
+            "start_time": "2026-12-01T08:00:00+00:00",
+            "duration_s": 118.0,
+            "software_version": "nav-stack 2.14.1",
+            "signals": [
+                {"signal": "close_clearance", "t": 20.0,
+                 "detail": "clearance dipped to 0.42 m"},
+                {"signal": "recovery_on_success", "t": None,
+                 "detail": "1 recovery behavior fired (spin)"},
+            ],
+        }],
+    }})
+    monkeypatch.setattr(cli, "_request", fake)
+
+    assert cli.main(["near-misses"]) == 0
+    out = capsys.readouterr().out
+    assert "1 near miss in 3 successful runs" in out
+    assert "INC-NM-1  W-777" in out
+    assert "close_clearance at t=20.0s: clearance dipped to 0.42 m" in out
+    assert "recovery_on_success: 1 recovery behavior fired (spin)" in out
+
+
+def test_near_misses_empty_scan(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    fake = FakeApi({("GET", "/api/near-misses"): {
+        "scanned": 1, "near_misses": [],
+    }})
+    monkeypatch.setattr(cli, "_request", fake)
+
+    assert cli.main(["near-misses"]) == 0
+    assert "no close calls — 1 successful run stayed clear" in (
+        capsys.readouterr().out
+    )

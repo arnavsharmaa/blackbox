@@ -247,6 +247,29 @@ def _cmd_digest(args: argparse.Namespace) -> None:
     print(body["markdown"], end="")
 
 
+def _cmd_near_misses(args: argparse.Namespace) -> None:
+    body = _request("GET", f"{args.api}/api/near-misses", token=args.token)
+    scanned = body["scanned"]
+    misses = body["near_misses"]
+    runs = "run" if scanned == 1 else "runs"
+    if not misses:
+        print(
+            f"no close calls — {scanned} successful {runs} stayed clear "
+            "of every rule threshold"
+        )
+        return
+    noun = "near miss" if len(misses) == 1 else "near misses"
+    print(f"{len(misses)} {noun} in {scanned} successful {runs}")
+    for miss in misses:
+        print(
+            f"\n{miss['incident_id']}  {miss['robot_id']}  "
+            f"{miss['task_name']}  ({miss['start_time']})"
+        )
+        for signal in miss["signals"]:
+            at = f" at t={signal['t']:.1f}s" if signal["t"] is not None else ""
+            print(f"  - {signal['signal']}{at}: {signal['detail']}")
+
+
 def _cmd_rules(args: argparse.Namespace) -> None:
     body = _request("GET", f"{args.api}/api/rules", token=args.token)
     print(
@@ -729,6 +752,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="deliver to the configured webhook instead of printing",
     )
     digest.set_defaults(func=_cmd_digest)
+
+    near_misses = sub.add_parser(
+        "near-misses",
+        help="successful runs that tripped a rule-level danger signal",
+    )
+    near_misses.set_defaults(func=_cmd_near_misses)
 
     rules = sub.add_parser(
         "rules", help="list the analysis rules the server runs"
