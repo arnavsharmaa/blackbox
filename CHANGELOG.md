@@ -8,6 +8,13 @@ the API/package version in `apps/api/pyproject.toml`.
 
 ### Added
 
+- Near-miss mining: `GET /api/near-misses` scans successful runs with
+  the same deterministic features and thresholds the rules engine uses
+  and reports every rule-level danger signal — clearance under the
+  safety threshold, localization dips, recovery behaviors firing on
+  tasks that still completed, oscillation the controller recovered
+  from. Surfaced as an analytics-page panel (each signal deep-links
+  the replay at the moment it happened) and `blackbox near-misses`.
 - Fleet digest: `GET /api/digest?days=N` summarizes the window —
   incident volume, triage backlog, mean/median time to resolve,
   recurring signatures, busiest robots — as JSON plus ready-to-paste
