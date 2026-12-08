@@ -41,7 +41,48 @@ export function NearMissPanel() {
             appear here.
           </p>
         ) : (
-          <ul className="space-y-3">
+          <div className="space-y-4">
+            {result.data.clusters.length > 0 && (
+              <div className="rounded border border-amber-500/30 bg-amber-500/5 px-3 py-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-amber-300">
+                  Recurring close calls
+                </p>
+                <ul className="mt-1.5 space-y-1">
+                  {result.data.clusters.map((cluster) => (
+                    <li
+                      key={`${cluster.facility}-${cluster.signal}-${cluster.x}-${cluster.y}`}
+                      className="flex flex-wrap items-baseline gap-2 text-xs"
+                    >
+                      <Badge className="border-amber-500/30 bg-amber-500/10 text-amber-300">
+                        {SIGNAL_LABELS[cluster.signal] ?? cluster.signal} ×
+                        {cluster.count}
+                      </Badge>
+                      <span className="text-ink-dim">
+                        {cluster.facility}{" "}
+                        <span className="font-mono">
+                          ({cluster.x.toFixed(1)}, {cluster.y.toFixed(1)}) m
+                        </span>{" "}
+                        across {cluster.count} runs:
+                      </span>
+                      <span className="font-mono">
+                        {cluster.incident_ids.map((id, index) => (
+                          <span key={id}>
+                            {index > 0 && ", "}
+                            <Link
+                              href={`/incidents/${encodeURIComponent(id)}`}
+                              className="hover:text-accent"
+                            >
+                              {id}
+                            </Link>
+                          </span>
+                        ))}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <ul className="space-y-3">
             {result.data.near_misses.map((miss) => (
               <li
                 key={miss.incident_id}
@@ -86,7 +127,8 @@ export function NearMissPanel() {
                 </ul>
               </li>
             ))}
-          </ul>
+            </ul>
+          </div>
         ))}
     </Panel>
   );

@@ -91,7 +91,7 @@ function stubFetch(body: AnalyticsResponse) {
     "fetch",
     vi.fn(async (input: RequestInfo | URL) => {
       const payload = String(input).includes("/api/near-misses")
-        ? { scanned: 0, near_misses: [] }
+        ? { scanned: 0, near_misses: [], clusters: [] }
         : body;
       return new Response(JSON.stringify(payload), {
         status: 200,
@@ -187,7 +187,7 @@ describe("analytics date window", () => {
         new Response(
           JSON.stringify(
             String(input).includes("/api/near-misses")
-              ? { scanned: 0, near_misses: [] }
+              ? { scanned: 0, near_misses: [], clusters: [] }
               : analytics,
           ),
           {

@@ -353,11 +353,24 @@ export interface NearMiss {
   signals: NearMissSignal[];
 }
 
+/** The same danger signal recurring at the same place across runs. */
+export interface NearMissCluster {
+  facility: string;
+  signal: string;
+  /** Grid-cell position (meters, map frame) the signals cluster at. */
+  x: number;
+  y: number;
+  /** Distinct runs that tripped this signal here (always >= 2). */
+  count: number;
+  incident_ids: string[];
+}
+
 /** Body of GET /api/near-misses. */
 export interface NearMissResponse {
   /** Successful runs examined (the denominator for the list below). */
   scanned: number;
   near_misses: NearMiss[];
+  clusters: NearMissCluster[];
 }
 
 /** Body of GET /api/digest: the window's incidents as one summary. */
