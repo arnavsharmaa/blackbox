@@ -261,7 +261,7 @@ contract diffing (`make openapi` regenerates it).
 | `GET /api/incidents/{id}/report` | Structured report + Markdown |
 | `GET /api/incidents/{id}/github-issue` | Issue title/body/labels (`?repo=owner/repo` adds a prefilled URL) |
 | `GET /api/analytics` | Fleet analytics: category/outcome mix, per-robot and per-software-version stats, blockage hotspots, recurring failure signatures, diagnosis calibration, daily trend; filters: `facility`, `start_after`, `start_before` |
-| `GET /api/near-misses` | Successful runs that tripped a rule-level danger signal: clearance under the safety threshold, localization dips, recoveries on tasks that still completed |
+| `GET /api/near-misses` | Successful runs that tripped a rule-level danger signal: clearance under the safety threshold, localization dips, recoveries on tasks that still completed; signals recurring at the same spot across runs come back as clusters |
 | `GET /api/digest` | Fleet digest for the last `days` days as JSON + ready-to-paste Markdown; `POST /api/digest/notify` delivers it to the configured webhook |
 | `POST /api/incidents/upload` | Multipart upload of `.json` (full incident), `.csv` (events + `metadata` form field), or `.mcap` (ROS 2 bag + `metadata` with at least `id` and `robot_id`) |
 | `WS /api/stream/{robot_id}` | Live streaming ingestion: rolling pre-failure buffer, auto-cut on terminal events, explicit `cut` for near-misses (see [stream.py](apps/api/blackbox_api/ingestion/stream.py) for the message contract) |
@@ -490,13 +490,15 @@ Where BlackBox is heading, in the order the work should land.
 
 ### Later — deeper analysis
 
-- [ ] **Cross-incident rule mining** — two cuts shipped: recurring
+- [x] **Cross-incident rule mining** — shipped in three cuts: recurring
   failure signatures (the same task failing the same way repeatedly)
-  appear in fleet analytics, and near-miss mining
+  appear in fleet analytics; near-miss mining
   (`GET /api/near-misses`, `blackbox near-misses`, the analytics panel)
   scans successful runs for rule-level danger signals that never became
-  incidents. Still open: clustering those near misses across runs —
-  the same shelf edge degrading localization dozens of times.
+  incidents; and near misses recurring at the same spot across runs are
+  clustered on a 1 m grid — the same shelf edge degrading localization
+  dozens of times now shows up as one amber line, not dozens of
+  entries.
 - [x] **Community rule registry** — shipped:
   [contrib/rules](contrib/rules) is the shared home for contributed
   rules, one directory per rule with a fixture incident it diagnoses; a

@@ -15,6 +15,9 @@ the API/package version in `apps/api/pyproject.toml`.
   tasks that still completed, oscillation the controller recovered
   from. Surfaced as an analytics-page panel (each signal deep-links
   the replay at the moment it happened) and `blackbox near-misses`.
+  Signals recurring at the same spot (1 m grid) across two or more
+  runs are reported as clusters — the systemic close calls — and lead
+  both the panel and the CLI output.
 - Fleet digest: `GET /api/digest?days=N` summarizes the window —
   incident volume, triage backlog, mean/median time to resolve,
   recurring signatures, busiest robots — as JSON plus ready-to-paste
