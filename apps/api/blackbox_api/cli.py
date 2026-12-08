@@ -260,6 +260,16 @@ def _cmd_near_misses(args: argparse.Namespace) -> None:
         return
     noun = "near miss" if len(misses) == 1 else "near misses"
     print(f"{len(misses)} {noun} in {scanned} successful {runs}")
+    clusters = body.get("clusters", [])
+    if clusters:
+        print("\nrecurring close calls:")
+        for cluster in clusters:
+            ids = ", ".join(cluster["incident_ids"])
+            print(
+                f"  {cluster['signal']} ×{cluster['count']} at "
+                f"({cluster['x']:.1f}, {cluster['y']:.1f}) m — "
+                f"{cluster['facility']}: {ids}"
+            )
     for miss in misses:
         print(
             f"\n{miss['incident_id']}  {miss['robot_id']}  "

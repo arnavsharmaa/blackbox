@@ -507,12 +507,23 @@ def test_near_misses_prints_signals(
                  "detail": "1 recovery behavior fired (spin)"},
             ],
         }],
+        "clusters": [{
+            "facility": "Warehouse 3 — Fremont",
+            "signal": "close_clearance",
+            "x": 12.0, "y": 5.0, "count": 2,
+            "incident_ids": ["INC-NM-1", "INC-NM-0"],
+        }],
     }})
     monkeypatch.setattr(cli, "_request", fake)
 
     assert cli.main(["near-misses"]) == 0
     out = capsys.readouterr().out
     assert "1 near miss in 3 successful runs" in out
+    assert "recurring close calls:" in out
+    assert (
+        "close_clearance ×2 at (12.0, 5.0) m — Warehouse 3 — Fremont: "
+        "INC-NM-1, INC-NM-0"
+    ) in out
     assert "INC-NM-1  W-777" in out
     assert "close_clearance at t=20.0s: clearance dipped to 0.42 m" in out
     assert "recovery_on_success: 1 recovery behavior fired (spin)" in out
@@ -522,7 +533,7 @@ def test_near_misses_empty_scan(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     fake = FakeApi({("GET", "/api/near-misses"): {
-        "scanned": 1, "near_misses": [],
+        "scanned": 1, "near_misses": [], "clusters": [],
     }})
     monkeypatch.setattr(cli, "_request", fake)
 
