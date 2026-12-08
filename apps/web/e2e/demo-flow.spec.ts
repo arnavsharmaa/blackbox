@@ -414,15 +414,38 @@ test.describe("fleet features", () => {
       const panel = page.getByText("Near misses").locator("..").locator("..");
       await expect(panel.getByText("Close clearance")).toBeVisible();
       await expect(panel.getByText("Recovery fired")).toBeVisible();
+      // One near miss is a single: no recurring-cluster callout yet.
+      await expect(panel.getByText("Recurring close calls")).toBeHidden();
+
+      // A second run tripping the same signals at the same spot clusters.
+      const repeat = structuredClone(miss);
+      repeat.id = "INC-E2E-NEARMISS-2";
+      repeat.robot_id = "W-E2E2";
+      const second = await request.post(`${api}/api/incidents/upload`, {
+        multipart: {
+          file: {
+            name: "near-miss-2.json",
+            mimeType: "application/json",
+            buffer: Buffer.from(JSON.stringify(repeat)),
+          },
+        },
+      });
+      expect(second.status()).toBe(201);
+      await page.goto("/analytics");
+      await expect(panel.getByText("Recurring close calls")).toBeVisible();
+      await expect(panel.getByText("Close clearance ×2")).toBeVisible();
+
       // The signal deep-links the replay at the moment of the close call.
       await panel
         .getByRole("link", { name: /watch at 00:20.0/ })
+        .first()
         .click();
       await expect(
         page.getByRole("slider", { name: "Replay position" }),
       ).toHaveValue("20");
     } finally {
       await request.delete(`${api}/api/incidents/INC-E2E-NEARMISS`);
+      await request.delete(`${api}/api/incidents/INC-E2E-NEARMISS-2`);
     }
   });
 
