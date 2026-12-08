@@ -1264,9 +1264,59 @@
         "title": "NearMiss",
         "type": "object"
       },
+      "NearMissCluster": {
+        "additionalProperties": false,
+        "description": "The same danger signal recurring at the same place across runs.\n\nOne near miss is noise; the same close call at the same spot in\ndifferent runs is the environment talking \u2014 a shelf edge degrading\nlocalization, an aisle that keeps getting tight.",
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "facility": {
+            "title": "Facility",
+            "type": "string"
+          },
+          "incident_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Incident Ids",
+            "type": "array"
+          },
+          "signal": {
+            "title": "Signal",
+            "type": "string"
+          },
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "facility",
+          "signal",
+          "x",
+          "y",
+          "count",
+          "incident_ids"
+        ],
+        "title": "NearMissCluster",
+        "type": "object"
+      },
       "NearMissResponse": {
         "additionalProperties": false,
         "properties": {
+          "clusters": {
+            "items": {
+              "$ref": "#/components/schemas/NearMissCluster"
+            },
+            "title": "Clusters",
+            "type": "array"
+          },
           "near_misses": {
             "items": {
               "$ref": "#/components/schemas/NearMiss"
@@ -1281,7 +1331,8 @@
         },
         "required": [
           "scanned",
-          "near_misses"
+          "near_misses",
+          "clusters"
         ],
         "title": "NearMissResponse",
         "type": "object"

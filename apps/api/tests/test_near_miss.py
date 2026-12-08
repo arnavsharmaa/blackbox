@@ -85,7 +85,7 @@ def test_detects_localization_dip(sample_incidents: dict[str, dict]) -> None:
 def test_scan_reports_only_successful_runs(seeded_client: TestClient) -> None:
     # The seeded fleet has one success (the clean baseline): no near misses.
     body = seeded_client.get("/api/near-misses").json()
-    assert body == {"scanned": 1, "near_misses": []}
+    assert body == {"scanned": 1, "near_misses": [], "clusters": []}
 
 
 def test_scan_surfaces_an_uploaded_near_miss(
@@ -108,6 +108,58 @@ def test_scan_surfaces_an_uploaded_near_miss(
         "close_clearance",
         "recovery_on_success",
     ]
+
+
+def test_one_near_miss_does_not_cluster(
+    seeded_client: TestClient, sample_incidents: dict[str, dict]
+) -> None:
+    raw = make_near_miss(sample_incidents["baseline"])
+    seeded_client.post(
+        "/api/incidents/upload",
+        files={"file": ("nm.json", json.dumps(raw).encode(), "application/json")},
+    )
+    body = seeded_client.get("/api/near-misses").json()
+    assert len(body["near_misses"]) == 1
+    assert body["clusters"] == []
+
+
+def test_repeats_at_the_same_spot_cluster(
+    seeded_client: TestClient, sample_incidents: dict[str, dict]
+) -> None:
+    # Two different runs tripping the same signals at the same place:
+    # identical telemetry, so the positions land in the same grid cell.
+    for n in (1, 2):
+        raw = make_near_miss(sample_incidents["baseline"])
+        raw["id"] = f"INC-TEST-NEARMISS-{n}"
+        raw["robot_id"] = f"W-77{n}"
+        upload = seeded_client.post(
+            "/api/incidents/upload",
+            files={
+                "file": ("nm.json", json.dumps(raw).encode(), "application/json")
+            },
+        )
+        assert upload.status_code == 201
+
+    body = seeded_client.get("/api/near-misses").json()
+    assert body["scanned"] == 3
+    assert len(body["near_misses"]) == 2
+
+    clusters = body["clusters"]
+    # Both anchored signals (clearance dip, recovery) recur at one spot each.
+    assert [c["signal"] for c in clusters] == [
+        "close_clearance",
+        "recovery_on_success",
+    ]
+    for cluster in clusters:
+        assert cluster["count"] == 2
+        assert sorted(cluster["incident_ids"]) == [
+            "INC-TEST-NEARMISS-1",
+            "INC-TEST-NEARMISS-2",
+        ]
+        assert cluster["facility"] == raw["facility"]
+        # Grid-snapped to the 1 m cluster cell.
+        assert cluster["x"] == round(cluster["x"])
+        assert cluster["y"] == round(cluster["y"])
 
 
 def test_scan_respects_facility_scope(

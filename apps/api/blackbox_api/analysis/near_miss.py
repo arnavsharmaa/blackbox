@@ -13,17 +13,27 @@ near-miss knobs to tune.
 
 from __future__ import annotations
 
+from collections import defaultdict
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict
 
-from blackbox_api.analysis.features import IncidentFeatures, compute_features
+from blackbox_api.analysis.features import (
+    IncidentFeatures,
+    compute_features,
+    numeric_series,
+)
 from blackbox_api.analysis.thresholds import AnalysisThresholds, get_thresholds
-from blackbox_api.schemas import Incident, Outcome
+from blackbox_api.schemas import Incident, Outcome, TelemetryChannel
 from blackbox_api.storage.repository import IncidentFilters, IncidentRepository
 
 #: Scan at most this many successful runs per request (newest first).
 SCAN_LIMIT = 1000
+
+#: Signal positions within this grid size (meters) count as one cluster.
+#: Coarser than the 0.5 m blockage-hotspot grid: a robot's own position
+#: during a close call is a looser anchor than a measured obstacle point.
+CLUSTER_GRID_M = 1.0
 
 
 class NearMissSignal(BaseModel):
@@ -49,12 +59,33 @@ class NearMiss(BaseModel):
     signals: list[NearMissSignal]
 
 
+class NearMissCluster(BaseModel):
+    """The same danger signal recurring at the same place across runs.
+
+    One near miss is noise; the same close call at the same spot in
+    different runs is the environment talking — a shelf edge degrading
+    localization, an aisle that keeps getting tight.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    facility: str
+    signal: str
+    #: Grid-cell position (meters, map frame) the signals cluster at.
+    x: float
+    y: float
+    #: Distinct runs that tripped this signal here (always >= 2).
+    count: int
+    incident_ids: list[str]
+
+
 class NearMissResponse(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     #: Successful runs examined (the denominator for the list below).
     scanned: int
     near_misses: list[NearMiss]
+    clusters: list[NearMissCluster]
 
 
 def detect_signals(
@@ -148,6 +179,53 @@ def _oscillation_recovered(
     ]
 
 
+def _position_at(incident: Incident, t: float) -> tuple[float, float] | None:
+    """The robot's recorded position at t: the last sample at or before it."""
+    xs = numeric_series(incident, TelemetryChannel.POS_X)
+    ys = numeric_series(incident, TelemetryChannel.POS_Y)
+    if not xs or not ys:
+        return None
+
+    def at(points: list[tuple[float, float]]) -> float | None:
+        value: float | None = None
+        for pt, pv in points:
+            if pt > t:
+                break
+            value = pv
+        return value
+
+    x, y = at(xs), at(ys)
+    if x is None or y is None:
+        return None
+    return x, y
+
+
+def _cluster(
+    located: list[tuple[str, str, str, float, float]],
+) -> list[NearMissCluster]:
+    """Group (incident_id, facility, signal, x, y) onto the grid."""
+    cells: dict[tuple[str, str, float, float], list[str]] = defaultdict(list)
+    for incident_id, facility, signal, x, y in located:
+        key = (
+            facility,
+            signal,
+            round(x / CLUSTER_GRID_M) * CLUSTER_GRID_M,
+            round(y / CLUSTER_GRID_M) * CLUSTER_GRID_M,
+        )
+        if incident_id not in cells[key]:
+            cells[key].append(incident_id)
+    clusters = [
+        NearMissCluster(
+            facility=facility, signal=signal, x=x, y=y, count=len(ids),
+            incident_ids=ids,
+        )
+        for (facility, signal, x, y), ids in cells.items()
+        if len(ids) >= 2
+    ]
+    clusters.sort(key=lambda c: (-c.count, c.facility, c.signal, c.x, c.y))
+    return clusters
+
+
 def scan_near_misses(
     repo: IncidentRepository,
     facility: str | None = None,
@@ -168,6 +246,7 @@ def scan_near_misses(
     )
     th = get_thresholds()
     near_misses: list[NearMiss] = []
+    located: list[tuple[str, str, str, float, float]] = []
     for summary in summaries:
         incident = repo.get_incident(summary.id)
         if incident is None:
@@ -175,6 +254,14 @@ def scan_near_misses(
         signals = detect_signals(incident, th)
         if not signals:
             continue
+        for signal in signals:
+            if signal.t is None:
+                continue
+            position = _position_at(incident, signal.t)
+            if position is not None:
+                located.append(
+                    (summary.id, summary.facility, signal.signal, *position)
+                )
         near_misses.append(
             NearMiss(
                 incident_id=summary.id,
@@ -189,4 +276,8 @@ def scan_near_misses(
         )
     near_misses.sort(key=lambda n: n.start_time, reverse=True)
     near_misses.sort(key=lambda n: len(n.signals), reverse=True)
-    return NearMissResponse(scanned=len(summaries), near_misses=near_misses)
+    return NearMissResponse(
+        scanned=len(summaries),
+        near_misses=near_misses,
+        clusters=_cluster(located),
+    )
